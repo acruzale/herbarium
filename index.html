@@ -56,7 +56,7 @@ ul.ch{padding-left:22px;margin:0}
 ul.ch li::marker{color:var(--gold)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}
-.warn{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--bad);padding:4px 12px}
+.cred{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.cred a{color:inherit}.warn{margin-top:26px;font-size:14px;color:var(--muted);border-left:3px solid var(--bad);padding:4px 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
 label{display:block;color:var(--gold);font-size:14px;margin:14px 0 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -100,7 +100,7 @@ const KEY='herbarium-plants-v1';
 let plants=[],db=null,view='list',cur=null,draft=null,F={q:'',section:'',color:'',family:'',status:'',src:''},confirmDel=false,ready=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const para=s=>esc(s).replace(/\n/g,'<br>');
+const linkify=s=>para(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);const para=s=>esc(s).replace(/\n/g,'<br>');
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
 /* ---------- storage & auth ---------- */
@@ -215,7 +215,7 @@ function detailView(){
   <h1>${esc(p.name)}</h1><div class="fields">${rows}</div>
   ${ch.length?`<h2>Characteristics</h2><ul class="ch">${ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
   ${(p.images||[]).length?`<h2>Identification images</h2><div class="gal">${p.images.map(s=>`<img src="${s}" data-act="zoom" alt="">`).join('')}</div>`:''}
-  ${blk('Where to find',p.where)}${blk('How to eat',p.howToEat)}${blk('Medicinal uses',p.medicinal)}${blk('Preparation &amp; use',p.preparation)}
+  ${blk('Where to find',p.where)}${blk('How to eat',p.howToEat)}${blk('Medicinal uses',p.medicinal)}${blk('Preparation &amp; use',p.preparation)}${p.credits?`<h2>Sources &amp; photo credits</h2><div class="cred">${linkify(p.credits)}</div>`:''}
   <div class="warn">This is a personal learning guide, not expert identification. Never eat a wild plant unless you are 100% certain of its identity: many edible plants have toxic look-alikes. Use at your own risk.</div></div>`;
 }
 function editView(){
@@ -238,7 +238,7 @@ function editView(){
   ${t('characteristics','Characteristics (one per line)','Tree or shrub\nLeaves\nFlowers\nFruit')}
   <label>Identification images</label><input type="file" accept="image/*" multiple data-up="images">
   <div class="thumbs">${(d.images||[]).map((s,i)=>`<div><img src="${s}"><b data-act="rmimg" data-i="${i}">×</b></div>`).join('')}</div>
-  ${t('where','Where to find')}${t('howToEat','How to eat')}${t('medicinal','Medicinal uses')}${t('preparation','How to prepare &amp; use')}</div>`;
+  ${t('where','Where to find')}${t('howToEat','How to eat')}${t('medicinal','Medicinal uses')}${t('preparation','How to prepare &amp; use')}${t('credits','Sources &amp; photo credits')}</div>`;
 }
 function importView(){
   return `<div class="row"><button class="btn" data-act="cancel">← Cancel</button><button class="btn primary" data-act="doimport">Import</button></div>
